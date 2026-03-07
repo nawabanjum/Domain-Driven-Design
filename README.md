@@ -472,6 +472,91 @@ src/
 
 ---
 
+## When to Use DDD (and When NOT To)
+
+### DDD is a Good Fit When
+
+| Scenario | Why DDD Helps |
+|---|---|
+| **Complex business rules** — e.g., insurance claims, healthcare, banking, trading | Aggregates encapsulate and enforce rules in one place, preventing scattered validation logic |
+| **Multiple teams working on the same system** | Bounded contexts give each team ownership of their own model — no stepping on each other |
+| **The business domain is the core differentiator** | DDD forces you to model the real business, not just CRUD screens on top of database tables |
+| **Domain experts are available** to collaborate with developers | Ubiquitous language bridges the gap between business and code — the code reads like the business talks |
+| **Long-lived systems** that will evolve over years | Clean boundaries make it safe to change one area without breaking others |
+| **Microservices architecture** | Each bounded context maps naturally to a microservice with its own data store |
+| **Same word means different things** in different parts of the business | Bounded contexts prevent one bloated model from trying to be everything to everyone |
+
+### DDD is NOT a Good Fit When
+
+| Scenario | Why DDD is Overkill |
+|---|---|
+| **Simple CRUD applications** — basic forms over a database | DDD adds layers and abstractions that provide no value when there are few business rules |
+| **Small projects or prototypes** with a short lifespan | The upfront cost of modeling aggregates and contexts isn't worth it for throwaway code |
+| **Data-centric systems** — reporting, ETL, dashboards, analytics | These are read-heavy with little domain logic; a simple query layer is more appropriate |
+| **Solo developer or very small team** | The overhead of bounded contexts and strict layering slows you down when one person owns everything |
+| **No domain expert available** | Without business input, you'll guess at boundaries and model the wrong things |
+| **Tight deadlines with well-understood requirements** | If the domain is simple and clear, DDD ceremony adds time without adding clarity |
+
+### Decision Flowchart
+
+```
+Is the business logic complex?
+├── NO → Skip DDD, use simple CRUD / Clean Architecture
+└── YES
+    └── Are there multiple subdomains with different meanings for the same terms?
+        ├── NO → Use DDD tactical patterns (Entities, Value Objects) without Bounded Contexts
+        └── YES
+            └── Are multiple teams involved?
+                ├── NO → Use Bounded Contexts in a modular monolith
+                └── YES → Use Bounded Contexts as separate microservices
+```
+
+---
+
+## Pros and Cons
+
+### Pros
+
+| Advantage | Explanation |
+|---|---|
+| **Business logic stays in one place** | Aggregates own all rules — no validation scattered across controllers, services, and stored procedures |
+| **Code mirrors the business language** | A doctor says "start encounter", code says `record.StartEncounter()` — no translation needed |
+| **Safe to change** | Bounded contexts are isolated — changing Billing cannot break Clinical |
+| **Testable** | Domain layer has zero dependencies — unit test business rules without databases, HTTP, or frameworks |
+| **Prevents invalid state** | Aggregates enforce invariants — you literally cannot create an `Invoice` with negative money or prescribe an allergen |
+| **Scales with complexity** | As rules grow, they stay organized inside aggregates instead of becoming spaghetti |
+| **Team autonomy** | Each team owns their bounded context end-to-end — schema, model, deployment |
+| **Technology freedom** | Each context can use a different database, language, or framework if needed |
+
+### Cons
+
+| Disadvantage | Explanation |
+|---|---|
+| **Steep learning curve** | Concepts like aggregates, bounded contexts, and ubiquitous language take time to learn and apply correctly |
+| **More code upfront** | Value objects, domain events, repository interfaces — DDD has more files than a simple CRUD app |
+| **Over-engineering risk** | Teams often apply DDD to simple CRUD problems where it adds complexity without value |
+| **Data duplication across contexts** | "Patient" exists in Registration, Clinical, and Billing — each with its own copy of needed data |
+| **Eventual consistency** | Cross-context communication via events means data may not be immediately consistent |
+| **Requires domain expertise** | Bad boundaries and wrong aggregates are worse than no DDD at all — garbage in, garbage out |
+| **Harder for junior developers** | The patterns are abstract; juniors may struggle to know where logic belongs |
+| **Cross-context queries are hard** | Joining data across bounded contexts (e.g., "show patient name + invoice total") requires composition at the API level |
+
+### DDD vs Other Approaches
+
+| Aspect | Simple CRUD | Clean Architecture | Domain-Driven Design |
+|---|---|---|---|
+| **Best for** | Forms over data, admin panels | Medium complexity, single domain | Complex domains, multiple subdomains |
+| **Business rules live in** | Controllers / Services / DB | Application layer | Domain layer (Aggregates) |
+| **Model design driven by** | Database tables | Use cases | Business domain & language |
+| **Number of layers** | 1-2 (Controller + DB) | 3-4 (standard layers) | 4+ (with bounded contexts) |
+| **Learning curve** | Low | Medium | High |
+| **Team size** | 1-3 developers | 3-8 developers | 5+ developers, multiple teams |
+| **Upfront cost** | Very low | Medium | High |
+| **Long-term maintainability** | Degrades fast with complexity | Good | Excellent for complex domains |
+| **Example** | Blog, todo app, admin panel | E-commerce, SaaS product | Healthcare, banking, insurance, logistics |
+
+---
+
 ## Entity vs Value Object Comparison
 
 | Aspect | Entity | Value Object |
